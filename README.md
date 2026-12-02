@@ -188,7 +188,7 @@ Coverage: authentication, sessions, CSRF, login throttling, authorisation (cross
 2. In Vercel, import this repository and set **Root Directory** to the repository root. The root `vercel.json` deploys the Next.js frontend and FastAPI backend as Vercel Services and routes `/api/*` to FastAPI.
 3. Add these environment variables in the Vercel project settings. Copy the database URL, project URL, and service-role/secret key directly from Supabase into Vercel; never commit them or post them in chat.
    * `ENVIRONMENT=production`
-   * `DATABASE_URL=<Supabase transaction-pooler PostgreSQL URL>`
+   * `DATABASE_URL=<Supabase transaction-pooler URI, using the postgresql+psycopg:// scheme>`
    * `STORAGE_BACKEND=supabase`
    * `SUPABASE_URL=<Supabase project URL>`
    * `SUPABASE_SERVICE_ROLE_KEY=<Supabase server-side key>`
