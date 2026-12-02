@@ -25,7 +25,7 @@ MedTimeline AI turns unstructured medical documents (prescriptions, lab reports,
  NLP pipeline (app/nlp)
    │
    ▼
- Stage 1 preprocessing.py      clean text, sentence split (spaCy sentencizer), chunk ≤1000 chars, keep page offsets
+ Stage 1 preprocessing.py      clean text, punctuation-based sentence split, chunk ≤1000 chars, keep page offsets
  Stage 2 entity_extraction.py  BioBERT token classification (DISEASE, MEDICATION, scored) + lexicons/regex
                                (SYMPTOM, PROCEDURE, TEST, BODY_PART, DOSAGE, unscored) + DATE/DURATION
  Stage 3 event_extraction.py   trigger rules + NegEx-style negation → typed events with source passage & offsets
@@ -198,7 +198,7 @@ Coverage: authentication, sessions, CSRF, login throttling, authorisation (cross
    * `PUBLIC_APP_URL=https://<your-vercel-domain>`, `CORS_ORIGINS=https://<your-vercel-domain>`
 4. Deploy. The backend build runs Alembic migrations against Supabase. Register the first account; it becomes the administrator even when open registration is disabled.
 
-The Free plans are for demos and have quotas: Supabase can pause an inactive free project and includes limited database/storage space. This Vercel deployment uses lexicon-only NLP (not BioBERT/Sentence-BERT), and serverless background processing may time out for large documents. Do not upload real patient data; the deployment is not HIPAA-compliant or a substitute for a reviewed production environment. Use synthetic data only.
+The Free plans are for demos and have quotas: Supabase can pause an inactive free project and includes limited database/storage space. This Vercel deployment uses lexicon-only NLP (not BioBERT/Sentence-BERT), standard-library sentence splitting, and PyMuPDF 1.x to fit Vercel's serverless function limit; serverless background processing may time out for large documents. Do not upload real patient data; the deployment is not HIPAA-compliant or a substitute for a reviewed production environment. Use synthetic data only.
 
 **Alternative self-hosted deployment:** `render.yaml` describes a FastAPI service, managed PostgreSQL, and persistent disk for Render; check the provider's current pricing before using it. Docker can also run the backend locally or on a host you manage. In either case, configure `FILE_ENCRYPTION_KEY`, `COOKIE_SECURE=true`, and `PUBLIC_APP_URL`, run `alembic upgrade head`, and set `ALLOW_REGISTRATION=false` after creating the first administrator.
 

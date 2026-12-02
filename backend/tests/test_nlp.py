@@ -27,6 +27,14 @@ def test_sentences_offsets_and_chunks():
     assert chunks[0].start == 0 and chunks[-1].end == len(text)
 
 
+def test_sentence_split_keeps_offsets_across_punctuation_and_lines():
+    text = "First sentence! Second sentence?\nHeader: no period\nThird sentence."
+    spans = split_sentences(text)
+    assert [text[s.start:s.end] for s in spans] == [
+        "First sentence!", "Second sentence?", "Header: no period", "Third sentence."
+    ]
+
+
 # ------------------------------------------------------------------ temporal extraction
 def _one(text, ref=None):
     exprs = extract_temporal_expressions(text, ref)

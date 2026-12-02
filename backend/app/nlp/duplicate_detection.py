@@ -12,8 +12,6 @@ import re
 import threading
 from dataclasses import dataclass
 
-import numpy as np
-
 from app.config import get_settings
 from app.nlp.temporal_reasoning import EventLike, interval_relation
 
@@ -25,7 +23,7 @@ _STOP = set("the a an of and or to in on at for with was were is are by from pat
 class Embedder:
     method: str
 
-    def similarity_matrix(self, texts: list[str]) -> np.ndarray:  # pragma: no cover - interface
+    def similarity_matrix(self, texts: list[str]) -> list[list[float]]:  # pragma: no cover - interface
         raise NotImplementedError
 
 
@@ -36,7 +34,7 @@ class SbertEmbedder(Embedder):
         self.model = SentenceTransformer(model_name)
         self.method = f"sbert:{model_name}"
 
-    def similarity_matrix(self, texts: list[str]) -> np.ndarray:
+    def similarity_matrix(self, texts: list[str]) -> list[list[float]]:
         emb = self.model.encode(texts, normalize_embeddings=True, convert_to_numpy=True)
         return emb @ emb.T
 
@@ -51,14 +49,15 @@ class LexicalEmbedder(Embedder):
     def _tokens(t: str) -> set[str]:
         return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in _STOP}
 
-    def similarity_matrix(self, texts: list[str]) -> np.ndarray:
+    def similarity_matrix(self, texts: list[str]) -> list[list[float]]:
         toks = [self._tokens(t) for t in texts]
         n = len(texts)
-        m = np.eye(n)
+        m = [[0.0] * n for _ in range(n)]
         for i in range(n):
+            m[i][i] = 1.0
             for j in range(i + 1, n):
                 u = toks[i] | toks[j]
-                m[i, j] = m[j, i] = (len(toks[i] & toks[j]) / len(u)) if u else 0.0
+                m[i][j] = m[j][i] = (len(toks[i] & toks[j]) / len(u)) if u else 0.0
         return m
 
 
@@ -115,7 +114,7 @@ def find_duplicate_candidates(events: list[EventLike], embedder: Embedder | None
             b = events[j]
             if a.document_id == b.document_id or a.event_type != b.event_type:
                 continue
-            s = float(sims[i, j])
+            s = float(sims[i][j])
             if s < threshold:
                 continue
             rel, _ = interval_relation(a, b)

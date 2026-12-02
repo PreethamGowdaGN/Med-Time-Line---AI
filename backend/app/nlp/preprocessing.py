@@ -9,12 +9,12 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
-from functools import lru_cache
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f]")
 _HYPHEN_BREAK = re.compile(r"(\w)-\n(\w)")
 _SPACES = re.compile(r"[ \t ]+")
 _MANY_NEWLINES = re.compile(r"\n{3,}")
+_SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?…])\s+")
 
 
 def clean_text(raw: str) -> str:
@@ -35,18 +35,8 @@ class Span:
     end: int
 
 
-@lru_cache
-def _sentencizer():
-    import spacy
-
-    nlp = spacy.blank("en")
-    nlp.add_pipe("sentencizer")
-    return nlp
-
-
 def split_sentences(text: str) -> list[Span]:
     """Split into sentences, never crossing a line break (headers/list items have no full stop)."""
-    nlp = _sentencizer()
     out: list[Span] = []
     pos = 0
     for line in text.split("\n"):
@@ -54,12 +44,20 @@ def split_sentences(text: str) -> list[Span]:
         pos += len(line) + 1
         if not line.strip():
             continue
-        for sent in nlp(line).sents:
-            s = sent.text.strip()
+        start = 0
+        for boundary in _SENTENCE_BOUNDARY.finditer(line):
+            end = boundary.start()
+            s = line[start:end].strip()
             if not s:
+                start = boundary.end()
                 continue
-            start = line_start + sent.start_char + (len(sent.text) - len(sent.text.lstrip()))
-            out.append(Span(s, start, start + len(s)))
+            sentence_start = line_start + start + len(line[start:end]) - len(line[start:end].lstrip())
+            out.append(Span(s, sentence_start, sentence_start + len(s)))
+            start = boundary.end()
+        s = line[start:].strip()
+        if s:
+            sentence_start = line_start + start + len(line[start:]) - len(line[start:].lstrip())
+            out.append(Span(s, sentence_start, sentence_start + len(s)))
     return out
 
 
