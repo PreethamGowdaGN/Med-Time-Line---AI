@@ -23,7 +23,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connect_args = {"prepare_threshold": 0} if get_settings().database_url.startswith("postgresql+psycopg://") else {}
+    connect_args = {"prepare_threshold": None} if get_settings().database_url.startswith("postgresql+psycopg://") else {}
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

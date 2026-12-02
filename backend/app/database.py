@@ -19,7 +19,8 @@ def _make_engine(url: str):
     elif os.environ.get("VERCEL") == "1":
         # Serverless instances should not retain pooled connections between invocations.
         kwargs["poolclass"] = NullPool
-        kwargs["connect_args"] = {"prepare_threshold": 0}
+        # Supabase transaction pooling cannot safely reuse named prepared statements.
+        kwargs["connect_args"] = {"prepare_threshold": None}
     eng = create_engine(url, **kwargs)
     if url.startswith("sqlite"):  # used by the test suite; enforce FK cascades like PostgreSQL
 
