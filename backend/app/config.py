@@ -1,4 +1,5 @@
 """Application configuration loaded from environment variables (.env supported)."""
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -16,7 +17,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://medtimeline:medtimeline@localhost:5432/medtimeline"
 
     # Storage ----------------------------------------------------------------
-    storage_backend: Literal["local", "supabase"] = "local"
+    storage_backend: Literal["local", "supabase"] = Field(
+        default_factory=lambda: "supabase" if os.environ.get("VERCEL") == "1" else "local"
+    )
     supabase_url: str = ""
     supabase_service_role_key: str = Field(default="", repr=False)
     supabase_storage_bucket: str = "medtimeline-private"

@@ -189,7 +189,7 @@ Coverage: authentication, sessions, CSRF, login throttling, authorisation (cross
 3. Add these environment variables in the Vercel project settings. Copy the database URL, project URL, and service-role/secret key directly from Supabase into Vercel; never commit them or post them in chat.
    * `ENVIRONMENT=production`
    * `DATABASE_URL=<Supabase transaction-pooler URI, using the postgresql+psycopg:// scheme>`
-   * `STORAGE_BACKEND=supabase`
+   * `STORAGE_BACKEND=supabase` (the backend also defaults to Supabase on Vercel)
    * `SUPABASE_URL=<Supabase project URL>`
    * `SUPABASE_SERVICE_ROLE_KEY=<Supabase server-side key>`
    * `SUPABASE_STORAGE_BUCKET=medtimeline-private`
