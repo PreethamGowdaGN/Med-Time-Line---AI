@@ -1,0 +1,42 @@
+# Local full stack: PostgreSQL + FastAPI backend + Next.js frontend.
+#   cp backend/.env.example backend/.env   (set FILE_ENCRYPTION_KEY)
+#   docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: medtimeline
+      POSTGRES_PASSWORD: medtimeline
+      POSTGRES_DB: medtimeline
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medtimeline"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://medtimeline:medtimeline@db:5432/medtimeline
+      STORAGE_DIR: /app/storage
+      SAMPLE_DATA_DIR: /sample_data
+    volumes:
+      - storage:/app/storage
+      - hfcache:/app/.cache
+      - ./sample_data:/sample_data:ro
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+
+  frontend:
+    build: ./frontend
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on: [backend]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:
+  storage:
+  hfcache:

@@ -1,0 +1,16 @@
+SYNTHETIC RECORD - FICTIONAL PATIENT - FOR DEMONSTRATION ONLY
+City General Hospital (fictional) - Department of Cardiology
+DISCHARGE SUMMARY
+Patient code: SYN-0001
+Date of Admission: 02/03/2024
+Date of Discharge: 06/03/2024
+
+The patient presented to the emergency department with chest pain and sweating.
+Troponin I was elevated and the ECG showed ST depression.
+Diagnosed with NSTEMI.
+Underwent coronary angiography on 03/03/2024, which showed a 90% lesion in the left anterior descending artery.
+PCI with stent placement was performed on 03/03/2024.
+The patient was mobilised two days after the procedure.
+Known case of type 2 diabetes mellitus and hypertension.
+Discharge medications: aspirin 75 mg once daily, clopidogrel 75 mg once daily, atorvastatin 40 mg at night, metformin 500 mg twice daily.
+Follow-up in the cardiology clinic two weeks after discharge.

@@ -1,0 +1,14 @@
+SYNTHETIC RECORD - FICTIONAL PATIENT - FOR DEMONSTRATION ONLY
+Riverside Family Clinic (fictional)
+OUTPATIENT CONSULTATION NOTE
+Patient code: SYN-0001
+Date of visit: 14/01/2024
+
+Presenting complaints: polyuria, polydipsia and fatigue for 6 weeks.
+History of hypertension since 2018, on amlodipine 5 mg once daily.
+Patient had an appendectomy in childhood.
+No history of surgery on the heart.
+HbA1c was 8.4% and fasting blood sugar was 182 mg/dL.
+Diagnosed with type 2 diabetes mellitus.
+Started on metformin 500 mg twice daily.
+Follow-up in 3 months with repeat HbA1c.

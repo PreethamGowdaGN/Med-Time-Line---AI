@@ -1,0 +1,13 @@
+SYNTHETIC RECORD - FICTIONAL PATIENT - FOR DEMONSTRATION ONLY
+City General Hospital (fictional) - Cardiology Outpatient Clinic
+FOLLOW-UP NOTE
+Patient code: SYN-0001
+Date of visit: 21/03/2024
+
+Seen in the cardiology clinic today for review after PCI performed on 04/03/2024.
+No chest pain since discharge.
+Lipid profile in February 2024 showed LDL cholesterol of 162 mg/dL.
+Repeat lipid profile today showed LDL cholesterol of 98 mg/dL.
+Continue aspirin 75 mg once daily and atorvastatin 40 mg at night.
+Echocardiogram is planned before the next visit.
+Review after 3 months.

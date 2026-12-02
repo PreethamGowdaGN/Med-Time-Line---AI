@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand-50: #f0f6ff;
+  --color-brand-100: #dfeafe;
+  --color-brand-200: #bed5fc;
+  --color-brand-300: #8fb6f8;
+  --color-brand-400: #5a90f1;
+  --color-brand-500: #346fe6;
+  --color-brand-600: #2456cf;
+  --color-brand-700: #1f45a8;
+  --color-brand-800: #1e3c85;
+  --color-brand-900: #1d356a;
+  --color-ink: #0f1f3a;
+  --color-muted: #5b6b85;
+  --color-line: #e3eaf4;
+  --color-canvas: #f6f9fd;
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+/* Entity highlight colours in the document analysis view */
+.ent-DISEASE { background: #fde2e4; }
+.ent-MEDICATION { background: #dcfce7; }
+.ent-SYMPTOM { background: #fef3c7; }
+.ent-PROCEDURE { background: #e0e7ff; }
+.ent-TEST { background: #cffafe; }
+.ent-DOSAGE { background: #f3e8ff; }
+.ent-BODY_PART { background: #f1f5f9; }
+.ent-DATE { background: #dbeafe; box-shadow: inset 0 -2px 0 #346fe6; }
+.ent-DURATION { background: #e2e8f0; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-full { margin: 0 !important; padding: 0 !important; }
+  .print-break { break-inside: avoid; }
+}

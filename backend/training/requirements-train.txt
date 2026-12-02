@@ -1,0 +1,4 @@
+-r ../requirements.txt
+datasets>=3
+seqeval>=1.2
+accelerate>=1.0
