@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -32,7 +33,7 @@ def _recover_interrupted_jobs() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    if settings.environment != "test":
+    if settings.environment != "test" and os.environ.get("VERCEL") != "1":
         try:
             _recover_interrupted_jobs()
         except Exception:  # DB not migrated yet — readiness check will report it

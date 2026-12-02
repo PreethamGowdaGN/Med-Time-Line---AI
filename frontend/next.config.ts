@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
-// The browser talks to /api/* on the frontend's own origin; Next.js proxies it to FastAPI.
-// This keeps the session cookie first-party (SameSite=Lax) and avoids CORS in production.
-const backend = process.env.BACKEND_URL ?? "http://localhost:8000";
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
+    // Vercel Services routes production /api requests to FastAPI at the project edge.
+    // Keep the local proxy for `next dev`.
+    if (process.env.VERCEL) return [];
+    const backend = process.env.BACKEND_URL ?? "http://localhost:8000";
     return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
   },
   async headers() {

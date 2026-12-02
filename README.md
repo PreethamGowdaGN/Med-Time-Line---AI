@@ -11,14 +11,20 @@ MedTimeline AI turns unstructured medical documents (prescriptions, lab reports,
 ## 1. Architecture
 
 ```
- Browser ──► Next.js (Vercel)  ── /api/* rewrite ──►  FastAPI (Render / Docker)
-             React + Tailwind                          │
-             shadcn-style UI, Recharts, React Flow     ├─ Auth: server-side sessions (httpOnly cookie), Argon2id, RBAC, audit log
-                                                       ├─ Storage: Fernet-encrypted files on disk
-                                                       ├─ Background jobs: FastAPI BackgroundTasks + processing_jobs table
-                                                       ├─ NLP pipeline (app/nlp) ─────────────────────────────┐
-                                                       └─ PostgreSQL (SQLAlchemy 2 + Alembic)                  │
-                                                                                                               ▼
+ Browser
+   │
+   ▼
+ Vercel Services
+ ├─ Next.js frontend (React + Tailwind, Recharts, React Flow)
+ └─ FastAPI backend (/api/*)
+    ├─ Auth: server-side sessions (httpOnly cookie), Argon2id, RBAC, audit log
+    ├─ Storage: Fernet-encrypted files (Supabase private bucket on Vercel; local disk otherwise)
+    ├─ Background jobs: FastAPI BackgroundTasks + processing_jobs table
+    └─ PostgreSQL (SQLAlchemy 2 + Alembic) ──► Supabase PostgreSQL + private object storage
+
+ NLP pipeline (app/nlp)
+   │
+   ▼
  Stage 1 preprocessing.py      clean text, sentence split (spaCy sentencizer), chunk ≤1000 chars, keep page offsets
  Stage 2 entity_extraction.py  BioBERT token classification (DISEASE, MEDICATION, scored) + lexicons/regex
                                (SYMPTOM, PROCEDURE, TEST, BODY_PART, DOSAGE, unscored) + DATE/DURATION
@@ -31,7 +37,7 @@ MedTimeline AI turns unstructured medical documents (prescriptions, lab reports,
  Stage 8 summarizer.py         extractive, verified-only, source-referenced summary
 ```
 
-**Why the browser talks to `/api` on the frontend's own origin:** Next.js rewrites `/api/*` to the backend, so the session cookie stays first-party (`SameSite=Lax`) and no cross-origin credentials are needed. All mutating requests must also carry `X-Requested-With: MedTimeline` (CSRF defence).
+**Why the browser talks to `/api` on the frontend's own origin:** Vercel Services routes `/api/*` to FastAPI on the same origin, so the session cookie stays first-party (`SameSite=Lax`) and no cross-origin credentials are needed. Local `next dev` uses the `BACKEND_URL` rewrite. All mutating requests must also carry `X-Requested-With: MedTimeline` (CSRF defence).
 
 ### Honest notes on the NLP
 
@@ -177,19 +183,24 @@ Coverage: authentication, sessions, CSRF, login throttling, authorisation (cross
 
 ## 9. Deployment
 
-**Backend → Render** (or any Docker host)
-1. Push the repo; in Render create a Blueprint from `render.yaml` (web service + managed PostgreSQL + 5 GB disk for encrypted files). Use a plan with ≥2 GB RAM.
-2. Set `FILE_ENCRYPTION_KEY`, `CORS_ORIGINS` and `PUBLIC_APP_URL` (your Vercel URL) in the dashboard. `COOKIE_SECURE=true` is preset.
-3. The container runs `alembic upgrade head` on start. Health checks: `/health` (liveness), `/health/ready` (database).
-4. To avoid downloading models on each cold start, build with `--build-arg PRELOAD_MODELS=true`.
-5. After creating your admin account, set `ALLOW_REGISTRATION=false`. To add colleagues, enable registration briefly, let them register, then manage roles, activation and patient access in **Settings**.
+**Vercel + Supabase (free-tier deployment)**
+1. Create a Supabase project on the Free plan. In Storage, create a **private** bucket named `medtimeline-private`; do not make it public.
+2. In Vercel, import this repository and set **Root Directory** to the repository root. The root `vercel.json` deploys the Next.js frontend and FastAPI backend as Vercel Services and routes `/api/*` to FastAPI.
+3. Add these environment variables in the Vercel project settings. Copy the database URL, project URL, and service-role/secret key directly from Supabase into Vercel; never commit them or post them in chat.
+   * `ENVIRONMENT=production`
+   * `DATABASE_URL=<Supabase transaction-pooler PostgreSQL URL>`
+   * `STORAGE_BACKEND=supabase`
+   * `SUPABASE_URL=<Supabase project URL>`
+   * `SUPABASE_SERVICE_ROLE_KEY=<Supabase server-side key>`
+   * `SUPABASE_STORAGE_BUCKET=medtimeline-private`
+   * `FILE_ENCRYPTION_KEY=<generate locally with backend/scripts/generate_key.py>`
+   * `NLP_MODE=lexicon`, `COOKIE_SECURE=true`, `ALLOW_REGISTRATION=false`
+   * `PUBLIC_APP_URL=https://<your-vercel-domain>`, `CORS_ORIGINS=https://<your-vercel-domain>`
+4. Deploy. The backend build runs Alembic migrations against Supabase. Register the first account; it becomes the administrator even when open registration is disabled.
 
-**Frontend → Vercel**
-1. Import the repo, set **Root Directory** to `frontend`.
-2. Environment variable `BACKEND_URL=https://<your-render-service>.onrender.com` (used by the `/api` rewrite; set it before building).
-3. Deploy. The browser only ever talks to the Vercel origin.
+The Free plans are for demos and have quotas: Supabase can pause an inactive free project and includes limited database/storage space. This Vercel deployment uses lexicon-only NLP (not BioBERT/Sentence-BERT), and serverless background processing may time out for large documents. Do not upload real patient data; the deployment is not HIPAA-compliant or a substitute for a reviewed production environment. Use synthetic data only.
 
-If very large uploads through the Vercel rewrite are rejected by the platform's request-size limits, put the frontend and API behind one custom domain (e.g. a reverse proxy) so `/api` goes straight to the backend.
+**Alternative self-hosted deployment:** `render.yaml` describes a FastAPI service, managed PostgreSQL, and persistent disk for Render; check the provider's current pricing before using it. Docker can also run the backend locally or on a host you manage. In either case, configure `FILE_ENCRYPTION_KEY`, `COOKIE_SECURE=true`, and `PUBLIC_APP_URL`, run `alembic upgrade head`, and set `ALLOW_REGISTRATION=false` after creating the first administrator.
 
 **Production checklist:** HTTPS everywhere; `COOKIE_SECURE=true`; strong DB password; encrypted volume/disk for storage and database (provider-level encryption at rest); back up `FILE_ENCRYPTION_KEY` separately from data; restrict registration; review audit logs; run the processing worker on a single instance (BackgroundTasks run in-process — use a queue such as Celery/RQ to scale out); a shared store such as Redis for login throttling across instances.
 

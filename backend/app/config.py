@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     # Database ---------------------------------------------------------------
     database_url: str = "postgresql+psycopg://medtimeline:medtimeline@localhost:5432/medtimeline"
 
+    # Storage ----------------------------------------------------------------
+    storage_backend: Literal["local", "supabase"] = "local"
+    supabase_url: str = ""
+    supabase_service_role_key: str = Field(default="", repr=False)
+    supabase_storage_bucket: str = "medtimeline-private"
+
     # Sessions / security ------------------------------------------------------
     session_cookie_name: str = "mt_session"
     session_ttl_hours: int = 12
@@ -28,7 +34,6 @@ class Settings(BaseSettings):
     # registered becomes administrator; later registrations are professionals.
     allow_registration: bool = True
 
-    # Storage ----------------------------------------------------------------
     storage_dir: str = "./storage"
     # Fernet key (urlsafe base64, 32 bytes). Files are encrypted at rest with it.
     file_encryption_key: str = Field(default="", description="Generate with scripts/generate_key.py")
